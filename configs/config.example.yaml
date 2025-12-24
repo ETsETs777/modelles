@@ -1,0 +1,57 @@
+server:
+  host: "0.0.0.0"
+  port: 8080
+  mode: "debug" # debug, release, test
+  read_timeout: 10s
+  write_timeout: 10s
+
+database:
+  host: "localhost"
+  port: 5432
+  user: "postgres"
+  password: "postgres"
+  dbname: "gobot_monitoring"
+  sslmode: "disable"
+  max_connections: 25
+  max_idle_connections: 5
+
+redis:
+  host: "localhost"
+  port: 6379
+  password: ""
+  db: 0
+  pool_size: 10
+
+jwt:
+  secret: "your-secret-key-change-in-production"
+  expiration: "24h"
+  refresh_expiration: "168h" # 7 days
+
+email:
+  smtp_host: "smtp.gmail.com"
+  smtp_port: 587
+  smtp_user: "your-email@gmail.com"
+  smtp_password: "your-app-password"
+  from: "noreply@gobot.com"
+
+monitoring:
+  check_timeout: "10s"
+  max_workers: 50
+  default_interval: "5m"
+
+subscription:
+  free:
+    monitors: 5
+    interval: "15m"
+  basic:
+    monitors: 20
+    interval: "5m"
+  pro:
+    monitors: 100
+    interval: "1m"
+
+logging:
+  level: "info" # debug, info, warn, error
+  format: "json" # json, text
+  output: "stdout" # stdout, file
+

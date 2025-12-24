@@ -1,0 +1,378 @@
+СТРУКТУРА ПРОЕКТА: СЕРВИС МОНИТОРИНГА САЙТОВ И API
+===================================================
+
+ОБЩАЯ АРХИТЕКТУРА
+-----------------
+Проект использует стандартную Go структуру проекта с разделением на:
+- cmd/ - точки входа приложения
+- internal/ - приватный код приложения
+- pkg/ - публичные библиотеки (если нужны)
+- api/ - API handlers и роутинг
+- migrations/ - миграции БД
+- configs/ - конфигурационные файлы
+- scripts/ - вспомогательные скрипты
+
+ДЕТАЛЬНАЯ СТРУКТУРА ПРОЕКТА
+============================
+
+gobot/
+├── cmd/
+│   └── server/
+│       └── main.go                    # Точка входа приложения
+│
+├── internal/
+│   ├── config/
+│   │   ├── config.go                  # Загрузка конфигурации
+│   │   └── env.go                     # Работа с переменными окружения
+│   │
+│   ├── database/
+│   │   ├── postgres.go                # Подключение к PostgreSQL
+│   │   ├── redis.go                   # Подключение к Redis
+│   │   └── migrations.go              # Управление миграциями
+│   │
+│   ├── models/
+│   │   ├── user.go                    # Модель User
+│   │   ├── monitor.go                 # Модель Monitor
+│   │   ├── check.go                   # Модель Check (результат проверки)
+│   │   ├── alert.go                   # Модель Alert
+│   │   ├── ssl_certificate.go         # Модель SSL сертификата
+│   │   └── webhook.go                 # Модель Webhook
+│   │
+│   ├── repository/
+│   │   ├── user_repository.go         # CRUD операции для User
+│   │   ├── monitor_repository.go      # CRUD операции для Monitor
+│   │   ├── check_repository.go        # CRUD операции для Check
+│   │   ├── alert_repository.go        # CRUD операции для Alert
+│   │   └── ssl_repository.go          # CRUD операции для SSL
+│   │
+│   ├── service/
+│   │   ├── auth_service.go            # Сервис аутентификации
+│   │   ├── monitor_service.go         # Бизнес-логика мониторов
+│   │   ├── check_service.go           # Логика проверок сайтов
+│   │   ├── ssl_service.go             # Логика проверки SSL
+│   │   ├── alert_service.go           # Логика алертов
+│   │   ├── notification_service.go    # Отправка уведомлений
+│   │   ├── stats_service.go           # Вычисление статистики
+│   │   └── subscription_service.go     # Управление подписками
+│   │
+│   ├── worker/
+│   │   ├── scheduler.go               # Планировщик проверок
+│   │   ├── checker.go                 # Воркер для проверок
+│   │   └── pool.go                    # Worker pool для параллельных проверок
+│   │
+│   ├── middleware/
+│   │   ├── auth.go                    # JWT аутентификация
+│   │   ├── cors.go                    # CORS настройки
+│   │   ├── rate_limit.go              # Rate limiting
+│   │   ├── logger.go                  # Логирование запросов
+│   │   └── subscription.go            # Проверка лимитов подписки
+│   │
+│   ├── dto/
+│   │   ├── request/
+│   │   │   ├── register_request.go    # DTO для регистрации
+│   │   │   ├── login_request.go       # DTO для логина
+│   │   │   ├── monitor_request.go     # DTO для создания/обновления монитора
+│   │   │   └── webhook_request.go     # DTO для webhook
+│   │   │
+│   │   └── response/
+│   │       ├── monitor_response.go    # DTO ответа монитора
+│   │       ├── check_response.go      # DTO ответа проверки
+│   │       ├── stats_response.go      # DTO ответа статистики
+│   │       └── error_response.go     # DTO ошибки
+│   │
+│   ├── utils/
+│   │   ├── validator.go               # Валидация данных
+│   │   ├── password.go                # Хеширование паролей
+│   │   ├── jwt.go                     # Работа с JWT токенами
+│   │   ├── url.go                     # Валидация и нормализация URL
+│   │   └── time.go                    # Утилиты для работы со временем
+│   │
+│   └── logger/
+│       └── logger.go                  # Настройка логирования
+│
+├── api/
+│   ├── handlers/
+│   │   ├── auth_handler.go            # Обработчики аутентификации
+│   │   ├── monitor_handler.go         # Обработчики мониторов
+│   │   ├── check_handler.go           # Обработчики проверок
+│   │   ├── alert_handler.go           # Обработчики алертов
+│   │   ├── stats_handler.go           # Обработчики статистики
+│   │   ├── subscription_handler.go     # Обработчики подписок
+│   │   └── webhook_handler.go         # Обработчики webhooks
+│   │
+│   ├── routes.go                      # Настройка всех роутов
+│   └── server.go                      # Настройка HTTP сервера
+│
+├── migrations/
+│   ├── 001_create_users_table.sql
+│   ├── 002_create_monitors_table.sql
+│   ├── 003_create_checks_table.sql
+│   ├── 004_create_alerts_table.sql
+│   ├── 005_create_ssl_certificates_table.sql
+│   ├── 006_create_webhooks_table.sql
+│   └── 007_create_indexes.sql
+│
+├── configs/
+│   ├── config.yaml                    # Конфигурация по умолчанию
+│   └── config.example.yaml            # Пример конфигурации
+│
+├── scripts/
+│   ├── migrate.sh                     # Скрипт для миграций
+│   └── seed.sh                        # Скрипт для заполнения тестовыми данными
+│
+├── tests/
+│   ├── unit/
+│   │   ├── service_test.go
+│   │   ├── utils_test.go
+│   │   └── validator_test.go
+│   │
+│   ├── integration/
+│   │   ├── api_test.go
+│   │   └── database_test.go
+│   │
+│   └── fixtures/
+│       └── test_data.json             # Тестовые данные
+│
+├── docker/
+│   ├── Dockerfile                     # Docker образ приложения
+│   └── docker-compose.yml             # Docker compose для разработки
+│
+├── .env.example                       # Пример переменных окружения
+├── .gitignore                         # Git ignore файл
+├── go.mod                             # Go модуль
+├── go.sum                             # Зависимости
+├── Makefile                           # Команды для разработки
+└── README.md                          # Документация проекта
+
+
+ОПИСАНИЕ КЛЮЧЕВЫХ КОМПОНЕНТОВ
+==============================
+
+1. cmd/server/main.go
+   - Инициализация приложения
+   - Загрузка конфигурации
+   - Подключение к БД
+   - Запуск HTTP сервера
+   - Запуск воркеров для проверок
+   - Graceful shutdown
+
+2. internal/config/
+   - Загрузка конфигурации из файлов и переменных окружения
+   - Валидация конфигурации
+   - Структура Config с полями: Database, Redis, Server, JWT, Email, etc.
+
+3. internal/database/
+   - Инициализация подключений к PostgreSQL и Redis
+   - Connection pooling
+   - Управление миграциями (можно использовать golang-migrate)
+
+4. internal/models/
+   - Структуры данных, соответствующие таблицам БД
+   - JSON теги для сериализации
+   - Методы для работы с моделями
+
+5. internal/repository/
+   - Слой доступа к данным (Data Access Layer)
+   - Все SQL запросы
+   - Преобразование данных БД в модели
+   - Использование prepared statements
+
+6. internal/service/
+   - Бизнес-логика приложения
+   - Использование repository для доступа к данным
+   - Валидация бизнес-правил
+   - Обработка ошибок
+
+7. internal/worker/
+   - Фоновые задачи
+   - Планировщик проверок (использует time.Ticker или cron)
+   - Worker pool для параллельных проверок
+   - Обработка очереди задач
+
+8. internal/middleware/
+   - Промежуточное ПО для HTTP запросов
+   - Аутентификация, авторизация
+   - Rate limiting
+   - Логирование
+   - Проверка лимитов подписки
+
+9. api/handlers/
+   - HTTP обработчики запросов
+   - Парсинг запросов в DTO
+   - Вызов сервисов
+   - Формирование ответов
+   - Обработка ошибок
+
+10. api/routes.go
+    - Определение всех маршрутов
+    - Группировка роутов (v1, v2)
+    - Применение middleware
+    - Регистрация handlers
+
+11. migrations/
+    - SQL миграции для создания и изменения схемы БД
+    - Версионирование миграций
+    - Откат миграций
+
+
+ПРИНЦИПЫ ОРГАНИЗАЦИИ КОДА
+==========================
+
+1. Разделение ответственности (Separation of Concerns)
+   - Handlers - только HTTP логика
+   - Services - бизнес-логика
+   - Repository - доступ к данным
+   - Models - структуры данных
+
+2. Dependency Injection
+   - Зависимости передаются через конструкторы
+   - Интерфейсы для абстракции
+   - Легкое тестирование
+
+3. Clean Architecture подход
+   - Внутренние слои не зависят от внешних
+   - Зависимости направлены внутрь
+   - Тестируемость
+
+4. Error Handling
+   - Кастомные типы ошибок
+   - Централизованная обработка
+   - Понятные сообщения для пользователя
+
+5. Конфигурация
+   - Переменные окружения для секретов
+   - YAML файлы для настроек
+   - Значения по умолчанию
+
+
+ЗАВИСИМОСТИ (go.mod)
+====================
+
+Основные библиотеки:
+- github.com/gin-gonic/gin - веб-фреймворк (или Echo/Fiber)
+- github.com/lib/pq - драйвер PostgreSQL
+- github.com/go-redis/redis/v8 - клиент Redis
+- github.com/golang-migrate/migrate - миграции БД
+- github.com/golang-jwt/jwt/v4 - JWT токены
+- golang.org/x/crypto/bcrypt - хеширование паролей
+- github.com/joho/godotenv - загрузка .env файлов
+- github.com/sirupsen/logrus - логирование (или zap)
+- github.com/go-playground/validator/v10 - валидация
+- github.com/robfig/cron/v3 - планировщик задач (опционально)
+
+
+СТРУКТУРА БАЗЫ ДАННЫХ
+======================
+
+Таблицы:
+1. users - пользователи
+2. monitors - мониторы
+3. checks - результаты проверок
+4. alerts - алерты
+5. ssl_certificates - SSL сертификаты
+6. webhooks - webhook настройки
+
+Связи:
+- monitors.user_id -> users.id (многие к одному)
+- checks.monitor_id -> monitors.id (многие к одному)
+- alerts.monitor_id -> monitors.id (многие к одному)
+- ssl_certificates.monitor_id -> monitors.id (один к одному)
+- webhooks.monitor_id -> monitors.id (многие к одному)
+
+
+ПАТТЕРНЫ ПРОЕКТИРОВАНИЯ
+========================
+
+1. Repository Pattern
+   - Абстракция доступа к данным
+   - Легкая замена БД
+   - Тестирование с моками
+
+2. Service Layer Pattern
+   - Инкапсуляция бизнес-логики
+   - Переиспользование кода
+   - Единая точка обработки
+
+3. Dependency Injection
+   - Чистый код
+   - Тестируемость
+   - Гибкость
+
+4. Worker Pool Pattern
+   - Контроль нагрузки
+   - Параллельная обработка
+   - Эффективное использование ресурсов
+
+5. Middleware Pattern
+   - Переиспользование логики
+   - Композиция функционала
+   - Чистые handlers
+
+
+КОНФИГУРАЦИЯ
+============
+
+Файл config.yaml:
+- server: port, host, timeout
+- database: host, port, user, password, dbname, sslmode
+- redis: host, port, password, db
+- jwt: secret, expiration
+- email: smtp settings
+- monitoring: check intervals, timeouts
+- subscription: plan limits
+
+Переменные окружения (.env):
+- DB_HOST, DB_PORT, DB_USER, DB_PASSWORD
+- REDIS_HOST, REDIS_PORT
+- JWT_SECRET
+- SMTP_HOST, SMTP_USER, SMTP_PASSWORD
+- и другие секретные данные
+
+
+РАЗВЕРТЫВАНИЕ
+=============
+
+1. Локальная разработка:
+   - docker-compose up для БД и Redis
+   - go run cmd/server/main.go
+
+2. Production:
+   - Docker контейнер
+   - Или бинарный файл + systemd
+   - Nginx как reverse proxy
+   - SSL сертификат
+
+3. CI/CD:
+   - GitHub Actions / GitLab CI
+   - Автоматические тесты
+   - Автоматический деплой
+
+
+ПРЕИМУЩЕСТВА ДАННОЙ СТРУКТУРЫ
+==============================
+
+1. Масштабируемость
+   - Легко добавлять новые фичи
+   - Модульная структура
+   - Разделение ответственности
+
+2. Тестируемость
+   - Интерфейсы для моков
+   - Изолированные компоненты
+   - Unit и integration тесты
+
+3. Поддерживаемость
+   - Понятная структура
+   - Стандартные паттерны
+   - Чистый код
+
+4. Производительность
+   - Эффективное использование ресурсов
+   - Оптимизированные запросы
+   - Кеширование
+
+5. Безопасность
+   - Разделение слоев
+   - Валидация на всех уровнях
+   - Защита от уязвимостей
+
